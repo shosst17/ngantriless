@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat Pesanan</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #ffb536;
+      /* sudah disamakan dengan dex.html */
+      padding-bottom: 80px;
+    }
+
+    .phone-container {
+      max-width: 450px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      background-color: #ffb536;
+      /* juga disamakan */
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .logo {
+      font-weight: bold;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .logo img {
+      width: 24px;
+      height: 24px;
+      margin-right: 8px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: bold;
+      border-bottom: 2px solid #000;
+      padding-bottom: 5px;
+    }
+
+    .order-card {
+      background-color: white;
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-card img {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      margin-right: 10px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .order-body {
+      display: flex;
+      align-items: center;
+    }
+
+    .order-info {
+      flex-grow: 1;
+    }
+
+    .order-info h3 {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .order-info .status {
+      font-size: 12px;
+      color: green;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1000;
+    }
+
+    .tab-link {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .tab-link i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-link.active {
+      color: #ff6d37;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="img/m.png" alt="Logo" />
+      NGANTRILESS
+    </div>
+    <h2>Riwayat Pesanan</h2>
+    <div id="riwayat-container"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="tab-link" onclick="window.location.href='dex.html'">
+      <i class="fa-solid fa-house"></i>
+      <div class="tabbar-label">Home</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='keranjang.html'">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <div class="tabbar-label">Keranjang</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='pesanan.html'">
+      <i class="fa-solid fa-receipt"></i>
+      <div class="tabbar-label">Pesanan</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='favorite.html'">
+      <i class="fa-solid fa-heart"></i>
+      <div class="tabbar-label">Favorit</div>
+    </div>
+    <div class="tab-link active" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-user"></i>
+      <div class="tabbar-label">Profil</div>
+    </div>
+  </div>
+
+  <script>
+    function loadRiwayat() {
+      const email = localStorage.getItem("login_email");
+      if (!email) return;
+
+      fetch("ambil_riwayat.php?email=" + encodeURIComponent(email))
+        .then((res) => res.json())
+        .then((resJson) => {
+          const container = document.getElementById("riwayat-container");
+          container.innerHTML = "";
+
+          if (resJson.status !== "success") {
+            container.innerHTML = "<p>Gagal memuat riwayat.</p>";
+            return;
+          }
+
+          if (resJson.data.length === 0) {
+            container.innerHTML = "<p>Belum ada riwayat pesanan.</p>";
+            return;
+          }
+
+          resJson.data.forEach((pesanan, index) => {
+            const waktu = new Date(pesanan.waktu).toLocaleString("id-ID");
+            const detail = pesanan.items.map(item => `
+          <div class="order-body">
+            <img src="${item.gambar}" onerror="this.src='img/default.jpg'" />
+            <div class="order-info">
+              <h3>${item.nama}</h3>
+              <div class="status">Selesai pada ${waktu}</div>
+            </div>
+          </div>
+        `).join("");
+
+            const div = document.createElement("div");
+            div.className = "order-card";
+            div.innerHTML = `
+          <div class="order-header">
+            <b>Pesanan #${pesanan.id}</b>
+            <div>Total: Rp ${parseInt(pesanan.total).toLocaleString()}</div>
+          </div>
+          ${detail}
+        `;
+            container.appendChild(div);
+          });
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          document.getElementById("riwayat-container").innerHTML = "<p>Terjadi kesalahan koneksi.</p>";
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", loadRiwayat);
+  </script>
+
+</body>
+
+</html>

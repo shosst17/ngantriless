@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keranjang</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #ffb73a;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background-color: #ff7750;
+      color: white;
+      padding: 12px 16px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+    }
+
+    .header i {
+      margin-right: 10px;
+    }
+
+    .cart-title {
+      padding: 12px 20px;
+      font-weight: bold;
+      font-size: 1rem;
+      border-bottom: 2px solid black;
+    }
+
+    .cart-item-box {
+      background: #fff;
+      border-radius: 12px;
+      margin: 12px 20px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .cart-item-box img {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-right: 12px;
+    }
+
+    .cart-info {
+      flex-grow: 1;
+    }
+
+    .cart-name {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .cart-price {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .cart-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-actions button {
+      border: none;
+      background-color: #38b6ff;
+      color: white;
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .cart-actions .btn-delete {
+      background-color: #f44336;
+    }
+
+    .total-box {
+      background-color: white;
+      margin: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .total-box h2 {
+      margin: 10px 0;
+      font-size: 26px;
+      color: black;
+    }
+
+    .btn-checkout {
+      background-color: #10d85f;
+      color: white;
+      padding: 8px 24px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: rgba(0, 0, 0, 0.4);
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content h3 {
+      background: #ff7750;
+      color: white;
+      margin: -20px -20px 15px;
+      padding: 15px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .modal-body .total {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .btn-confirm {
+      margin-top: 15px;
+      background-color: #10d85f;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      width: 100%;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1000;
+    }
+
+    .tab-link {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .tab-link i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-link.active {
+      color: #ff6d37;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header"><i class="fa-solid fa-utensils"></i> NGANTRILESS</div>
+  <div class="cart-title">🛒 KERANJANG PESANAN</div>
+  <div id="cart-items-container"></div>
+
+  <div class="total-box">
+    <p>Total Pembayaran</p>
+    <h2>Rp <span id="total-price">0</span></h2>
+    <button class="btn-checkout" onclick="showConfirmation()">PESAN</button>
+  </div>
+
+  <div id="modal-confirm" class="modal">
+    <div class="modal-content">
+      <h3>📋 Info Pesanan</h3>
+      <div id="modal-body" class="modal-body"></div>
+      <button class="btn-confirm" onclick="simpanPesanan()">Konfirmasi Pesanan</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="tab-link" onclick="window.location.href='dex.html'">
+      <i class="fa-solid fa-house"></i>
+      <div class="tabbar-label">Home</div>
+    </div>
+    <div class="tab-link active">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <div class="tabbar-label">Keranjang</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='pesanan.html'">
+      <i class="fa-solid fa-receipt"></i>
+      <div class="tabbar-label">Pesanan</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='favorite.html'">
+      <i class="fa-solid fa-heart"></i>
+      <div class="tabbar-label">Favorit</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-user"></i>
+      <div class="tabbar-label">Profil</div>
+    </div>
+  </div>
+
+  <script>
+    let keranjang = [];
+    const userEmail = localStorage.getItem("login_email");
+
+    function updateCartUI() {
+      const container = document.getElementById("cart-items-container");
+      container.innerHTML = "";
+      let total = 0;
+
+      keranjang.forEach((item, index) => {
+        const gambar = item.gambar || 'img/default.jpg';
+        const div = document.createElement("div");
+        div.className = "cart-item-box";
+        div.innerHTML = `
+        <img src="${gambar}" onerror="this.src='img/default.jpg'" />
+        <div class="cart-info">
+          <div class="cart-name">${item.nama}</div>
+          <div class="cart-price">Rp ${item.harga.toLocaleString()}</div>
+          <div class="cart-actions">
+            <button class="btn-minus" data-index="${index}">-</button>
+            <span>${item.quantity}</span>
+            <button class="btn-plus" data-index="${index}">+</button>
+            <button class="btn-delete" data-index="${index}">Hapus</button>
+          </div>
+        </div>`;
+        container.appendChild(div);
+        total += item.harga * item.quantity;
+      });
+
+      document.getElementById("total-price").textContent = total.toLocaleString();
+    }
+
+    function loadKeranjang() {
+      fetch("ambil_keranjang.php?email=" + encodeURIComponent(userEmail))
+        .then((res) => res.json())
+        .then((resJson) => {
+          if (resJson.status === "success") {
+            keranjang = resJson.data;
+            updateCartUI();
+          } else {
+            alert("Gagal memuat keranjang.");
+          }
+        })
+        .catch((err) => {
+          console.error("Gagal koneksi:", err);
+        });
+    }
+
+    function showConfirmation() {
+      if (keranjang.length === 0) return alert("Keranjang masih kosong!");
+      const modal = document.getElementById("modal-confirm");
+      const body = document.getElementById("modal-body");
+
+      let html = "";
+      let total = 0;
+      keranjang.forEach((item) => {
+        html += `<p><b>${item.nama}</b><br>Harga: Rp ${item.harga.toLocaleString()}<br>Jumlah: ${item.quantity}</p>`;
+        total += item.harga * item.quantity;
+      });
+
+      html += `<div style="background:#ffe1a3;padding:8px;border-radius:6px;"><b>Metode Pembayaran</b><br><input type="radio" checked> Bayar di Tempat</div>`;
+      html += `<p class="total">Total: Rp ${total.toLocaleString()}</p>`;
+
+      body.innerHTML = html;
+      modal.style.display = "flex";
+    }
+
+    function simpanPesanan() {
+      const formData = new FormData();
+      formData.append("email", userEmail);
+
+      fetch("checkout_keranjang.php", {
+        method: "POST",
+        body: formData,
+      })
+        .then((res) => res.json())
+        .then((resJson) => {
+          if (resJson.status === "success") {
+            alert("✅ Pesanan berhasil disimpan!");
+            document.getElementById("modal-confirm").style.display = "none";
+            window.location.href = "pesanan.html";
+          } else {
+            alert("❌ " + (resJson.message || "Gagal menyimpan pesanan"));
+          }
+        })
+        .catch((err) => {
+          console.error("Checkout Error:", err);
+          alert("Terjadi kesalahan saat mengirim pesanan.");
+        });
+    }
+
+    // Tutup modal jika klik di luar konten
+    document.addEventListener("click", function (e) {
+      const modal = document.getElementById("modal-confirm");
+      if (e.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+
+    // Handle tombol tambah, kurang, hapus
+    document.addEventListener("click", (e) => {
+      const index = e.target.dataset.index;
+      if (index === undefined) return;
+      const item = keranjang[index];
+      const aksi = e.target.classList.contains("btn-plus") ? "tambah" :
+        e.target.classList.contains("btn-minus") ? "kurang" :
+          e.target.classList.contains("btn-delete") ? "hapus" : null;
+
+      if (!aksi) return;
+
+      const formData = new FormData();
+      formData.append("email", userEmail);
+      formData.append("id_menu", item.id_menu);
+      formData.append("aksi", aksi);
+
+      fetch("update_keranjang.php", {
+        method: "POST",
+        body: formData,
+      })
+        .then((res) => res.json())
+        .then((resJson) => {
+          if (resJson.status === "success") {
+            loadKeranjang();
+          } else {
+            alert("❌ " + (resJson.message || "Gagal update keranjang"));
+          }
+        })
+        .catch((err) => {
+          console.error("Update Error:", err);
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", loadKeranjang);
+  </script>
+</body>
+
+</html>

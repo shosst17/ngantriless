@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register - Ngantriless</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #ffb536;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .register-container {
+      background-color: #fff;
+      padding: 24px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #ff6d37;
+    }
+
+    .register-header i {
+      font-size: 1.6rem;
+      margin-right: 6px;
+    }
+
+    .logo {
+      text-align: center;
+      font-weight: bold;
+      font-size: 20px;
+      margin-bottom: 18px;
+      color: #444;
+    }
+
+    select,
+    input {
+      width: 95%;
+      padding: 10px;
+      margin-bottom: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #ff6d37;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .login-link {
+      margin-top: 16px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .login-link a {
+      color: #ff6d37;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-bottom: 10px;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="register-container">
+    <div class="register-header"><i class="fas fa-user-plus"></i> Daftar Akun</div>
+    <div class="logo">NGANTRILESS</div>
+
+    <div class="error" id="errorMsg"></div>
+
+    <select id="role" onchange="togglePlaceholder()">
+      <option value="pelanggan">Sebagai Pelanggan</option>
+      <option value="toko">Sebagai Toko</option>
+    </select>
+
+    <input type="text" id="nama" placeholder="Nama Lengkap / Warung" />
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <input type="password" id="konfirmasi" placeholder="Konfirmasi Password" />
+
+    <button onclick="register()">Daftar Sekarang</button>
+
+    <div class="login-link">Sudah punya akun? <a href="login.html">Login</a></div>
+  </div>
+
+  <script>
+    function togglePlaceholder() {
+      const role = document.getElementById("role").value;
+      document.getElementById("nama").placeholder = role === "pelanggan" ? "Nama Lengkap" : "Nama Warung";
+    }
+
+    async function register() {
+      const role = document.getElementById("role").value;
+      const nama = document.getElementById("nama").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const konfirmasi = document.getElementById("konfirmasi").value;
+      const errorBox = document.getElementById("errorMsg");
+
+      if (!nama || !email || !password || !konfirmasi) {
+        errorBox.textContent = "Semua field wajib diisi.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      if (password !== konfirmasi) {
+        errorBox.textContent = "Konfirmasi password tidak cocok.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("role", role);
+      formData.append("nama", nama);
+      formData.append("email", email);
+      formData.append("password", password);
+      formData.append("konfirmasi", konfirmasi);
+
+      try {
+        const res = await fetch("register.php", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          alert("Registrasi berhasil, silakan login.");
+          window.location.href = "login.html";
+        } else {
+          errorBox.textContent = data.message;
+          errorBox.style.display = "block";
+        }
+      } catch (err) {
+        errorBox.textContent = "Gagal terhubung ke server.";
+        errorBox.style.display = "block";
+      }
+    }
+
+    togglePlaceholder();
+  </script>
+</body>
+
+</html>

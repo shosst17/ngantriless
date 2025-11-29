@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Profil - Ngantriless</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background-color: #ffb536;
+        padding-bottom: 80px;
+      }
+      .phone-container {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        background-color: #ffb536;
+        min-height: 100vh;
+      }
+      .logo {
+        font-weight: bold;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .logo img {
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+      }
+      .profile-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .profile-img {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 15px 0 10px;
+        cursor: pointer;
+        border: 2px solid #000000;
+        padding: 2px;
+      }
+      .upload-text {
+        font-size: 14px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        color: #000000;
+        font-weight: bold;
+      }
+      .input-group {
+        width: 100%;
+        margin-bottom: 15px;
+      }
+      .input-group input {
+        width: 100%;
+        border: none;
+        border-bottom: 2px solid #000000;
+        background: transparent;
+        padding: 6px 10px;
+        font-size: 14px;
+        color: #333;
+      }
+      .btn-save,
+      .btn-edit,
+      .btn-logout {
+        font-weight: bold;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        margin-top: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        width: 100%;
+      }
+      .btn-save {
+        background-color: #4caf50;
+        color: white;
+      }
+      .btn-edit {
+        background-color: #38b6ff;
+        color: white;
+      }
+      .btn-logout {
+        background-color: #f44336;
+        color: white;
+      }
+      .riwayat {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 30px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .message {
+        margin-top: 10px;
+        padding: 8px;
+        font-size: 14px;
+        border-radius: 5px;
+        width: 100%;
+        display: none;
+        text-align: center;
+      }
+      .message.success {
+        background-color: #c8e6c9;
+        color: #256029;
+      }
+      .message.error {
+        background-color: #ffcdd2;
+        color: #c62828;
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: white;
+        border-top: 1px solid #ddd;
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0;
+        z-index: 1000;
+      }
+      .tab-link {
+        text-align: center;
+        color: #888;
+        font-size: 12px;
+      }
+      .tab-link i {
+        font-size: 20px;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .tab-link.active {
+        color: #ff6d37;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone-container">
+      <div class="logo">
+        <img src="img/m.png" alt="Logo" />
+        NGANTRILESS
+      </div>
+
+      <div class="profile-container">
+        <label for="profile-img-input">
+          <img class="profile-img" id="profile-img" src="https://via.placeholder.com/90" alt="Foto Profil" />
+        </label>
+        <input type="file" id="profile-img-input" style="display: none" />
+        <div class="upload-text" onclick="document.getElementById('profile-img-input').click()">[ Upload / Ganti Foto ]</div>
+      </div>
+
+      <div class="input-group">
+        <input type="text" placeholder="Nama Lengkap" id="nama" readonly />
+      </div>
+      <div class="input-group">
+        <input type="email" placeholder="Email" id="email" readonly />
+      </div>
+      <div class="input-group">
+        <input type="password" placeholder="Password" id="password" readonly />
+      </div>
+
+      <button class="btn-save">Simpan</button>
+      <button class="btn-edit" onclick="enableEdit()">Edit</button>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+
+      <div class="message" id="message-box"></div>
+
+      <a href="riwayatpemesanan.html" class="riwayat">
+        <span>Riwayat Pesanan</span>
+        <span>&gt;</span>
+      </a>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="tab-link" onclick="window.location.href='dex.html'">
+        <i class="fa-solid fa-house"></i>
+        <div class="tabbar-label">Home</div>
+      </div>
+      <div class="tab-link" onclick="window.location.href='keranjang.html'">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <div class="tabbar-label">Keranjang</div>
+      </div>
+      <div class="tab-link" onclick="window.location.href='pesanan.html'">
+        <i class="fa-solid fa-receipt"></i>
+        <div class="tabbar-label">Pesanan</div>
+      </div>
+      <div class="tab-link" onclick="window.location.href='favorite.html'">
+        <i class="fa-solid fa-heart"></i>
+        <div class="tabbar-label">Favorit</div>
+      </div>
+      <div class="tab-link active" onclick="window.location.href='index.html'">
+        <i class="fa-solid fa-user"></i>
+        <div class="tabbar-label">Profil</div>
+      </div>
+    </div>
+
+    <script>
+      function enableEdit() {
+        document.getElementById("nama").removeAttribute("readonly");
+        document.getElementById("email").removeAttribute("readonly");
+        document.getElementById("password").removeAttribute("readonly");
+        document.getElementById("nama").focus();
+      }
+
+      function logout() {
+        if (confirm("Yakin ingin logout?")) {
+          localStorage.removeItem("login_email");
+          localStorage.removeItem("login_role");
+          window.location.href = "login.html";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const simpanBtn = document.querySelector(".btn-save");
+        const msgBox = document.getElementById("message-box");
+        const profileInput = document.getElementById("profile-img-input");
+        const profilePreview = document.getElementById("profile-img");
+
+        const loginEmail = localStorage.getItem("login_email") || "";
+        if (!loginEmail) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        fetch("ambil_profile.php?email=" + encodeURIComponent(loginEmail))
+          .then((res) => res.json())
+          .then((resJson) => {
+            if (resJson.status === "success") {
+              const data = resJson.data;
+              document.getElementById("nama").value = data.nama;
+              document.getElementById("email").value = data.email;
+              document.getElementById("password").value = data.password;
+              if (data.foto) profilePreview.src = data.foto;
+            } else {
+              showMessage("Profil belum disimpan.", "error");
+            }
+          })
+          .catch((err) => {
+            console.error("Gagal ambil profil:", err);
+            showMessage("Terjadi kesalahan saat mengambil data.", "error");
+          });
+
+        profileInput.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function () {
+              profilePreview.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        simpanBtn.addEventListener("click", function () {
+          const nama = document.getElementById("nama").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value.trim();
+          const foto = profileInput.files[0];
+
+          if (!nama || !email || !password) {
+            return showMessage("Semua data wajib diisi.", "error");
+          }
+
+          const formData = new FormData();
+          formData.append("nama", nama);
+          formData.append("email", email);
+          formData.append("password", password);
+          if (foto) formData.append("foto", foto);
+
+          fetch("simpan_profile.php", {
+            method: "POST",
+            body: formData,
+          })
+            .then((res) => res.json())
+            .then((resJson) => {
+              if (resJson.status === "success") {
+                showMessage(resJson.message, "success");
+              } else {
+                showMessage(resJson.message || "Gagal menyimpan data.", "error");
+              }
+            })
+            .catch((err) => {
+              console.error(err);
+              showMessage("Terjadi kesalahan koneksi.", "error");
+            });
+        });
+
+        function showMessage(text, type) {
+          msgBox.innerText = text;
+          msgBox.className = `message ${type}`;
+          msgBox.style.display = "block";
+        }
+      });
+    </script>
+  </body>
+</html>

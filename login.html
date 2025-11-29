@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Ngantriless</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #ffb536;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .login-container {
+      background-color: #fff;
+      padding: 24px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #ff6d37;
+    }
+
+    .login-header i {
+      font-size: 1.6rem;
+      margin-right: 6px;
+    }
+
+    .logo {
+      text-align: center;
+      font-weight: bold;
+      font-size: 20px;
+      margin-bottom: 18px;
+      color: #444;
+    }
+
+    /* Perbaikan untuk input dan select */
+    select,
+    input {
+      width: 95%;
+      padding: 12px;
+      margin-bottom: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #ff6d37;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-bottom: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    .register-link {
+      margin-top: 16px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .register-link a {
+      color: #ff6d37;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    /* Media query untuk layar kecil */
+    @media (max-width: 480px) {
+      .login-container {
+        margin: 0 16px;
+        padding: 20px 16px;
+      }
+
+      .login-header {
+        font-size: 1.2rem;
+      }
+
+      .logo {
+        font-size: 18px;
+      }
+
+      select,
+      input {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      button {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="login-header"><i class="fas fa-user"></i> Login Akun</div>
+    <div class="logo">NGANTRILESS</div>
+
+    <div class="error" id="errorMsg"></div>
+
+    <select id="role">
+      <option value="pelanggan">Sebagai Pelanggan</option>
+      <option value="toko">Sebagai Toko</option>
+    </select>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+
+    <div class="register-link">Belum punya akun? <a href="register.html">Daftar</a></div>
+  </div>
+
+  <script>
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const role = document.getElementById("role").value;
+      const errorBox = document.getElementById("errorMsg");
+
+      if (!email || !password) {
+        errorBox.textContent = "Email dan password wajib diisi.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("password", password);
+      formData.append("role", role);
+
+      try {
+        const res = await fetch("login.php", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          localStorage.setItem("login_email", email);
+          localStorage.setItem("login_role", role);
+          // Ganti tokok.html menjadi toko.html
+          window.location.href = role === "pelanggan" ? "dex.html" : "toko.html";
+        } else {
+          errorBox.textContent = data.message;
+          errorBox.style.display = "block";
+        }
+      } catch (err) {
+        errorBox.textContent = "Gagal terhubung ke server.";
+        errorBox.style.display = "block";
+      }
+    }
+  </script>
+</body>
+
+</html>

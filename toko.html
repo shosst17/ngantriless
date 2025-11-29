@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Toko</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #fdfdfd;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background-color: #ff6d37;
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .dashboard-boxes {
+      display: flex;
+      justify-content: space-around;
+      margin: 16px;
+      gap: 12px;
+    }
+
+    .dashboard-box {
+      background-color: #fff0e6;
+      flex: 1;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .dashboard-box h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #ff6d37;
+    }
+
+    .dashboard-box p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .section-title {
+      padding: 0 16px;
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .order-card {
+      margin: 12px 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: white;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .order-info {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .order-info img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-right: 10px;
+    }
+
+    .order-info .details {
+      flex-grow: 1;
+    }
+
+    .details .name {
+      font-weight: bold;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .details .qty {
+      font-size: 13px;
+      color: #555;
+    }
+
+    .order-total {
+      font-weight: bold;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .order-action {
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    .btn-confirm,
+    .btn-finished {
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      background-color: #ff6d37;
+    }
+
+    .btn-finished {
+      background-color: #4caf50;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1000;
+    }
+
+    .tab-link {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .tab-link i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-link.active {
+      color: #ff6d37;
+      font-weight: bold;
+    }
+
+    .status-indicator {
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .status-indicator b {
+      color: #ff6d37;
+    }
+
+    .error-message {
+      background-color: #ffebee;
+      color: #d32f2f;
+      padding: 15px;
+      margin: 16px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 15px;
+      color: #ccc;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+    }
+
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #ff6d37;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <h1>Dashboard Toko</h1>
+    <i class="fas fa-cog"></i>
+  </div>
+
+  <div class="dashboard-boxes">
+    <div class="dashboard-box">
+      <h2 id="pesanan-count">0</h2>
+      <p>Pesanan Baru</p>
+    </div>
+    <div class="dashboard-box">
+      <h2 id="total-pendapatan">Rp 0</h2>
+      <p>Total Pendapatan</p>
+    </div>
+  </div>
+
+  <div class="section-title">Pesanan Masuk</div>
+
+  <div id="error-message" class="error-message" style="display: none"></div>
+
+  <div id="loading" class="loading">
+    <div class="loading-spinner"></div>
+    <p>Memuat data pesanan...</p>
+  </div>
+
+  <div id="order-list"></div>
+
+  <div class="bottom-nav">
+    <div class="tab-link active">
+      <i class="fas fa-store"></i>
+      <div class="tabbar-label">Toko</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='upload.html'">
+      <i class="fas fa-plus-circle"></i>
+      <div class="tabbar-label">Upload</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='pengaturan.html'">
+      <i class="fas fa-user-cog"></i>
+      <div class="tabbar-label">Akun</div>
+    </div>
+  </div>
+
+  <script>
+    function formatWaktu(input) {
+      const d = new Date(input);
+      if (isNaN(d)) return input;
+      return d.toLocaleString("id-ID", {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+    }
+
+    function showError(message) {
+      const errorEl = document.getElementById("error-message");
+      errorEl.textContent = message;
+      errorEl.style.display = "block";
+    }
+
+    function hideError() {
+      document.getElementById("error-message").style.display = "none";
+    }
+
+    function showLoading() {
+      document.getElementById("loading").style.display = "block";
+    }
+
+    function hideLoading() {
+      document.getElementById("loading").style.display = "none";
+    }
+
+    async function loadPesananToko() {
+      const emailToko = localStorage.getItem("login_email");
+      const role = localStorage.getItem("login_role");
+
+      if (!emailToko || role !== "toko") {
+        showError("Anda belum login sebagai toko. Silakan login terlebih dahulu.");
+        hideLoading();
+        return;
+      }
+
+      showLoading();
+      hideError();
+
+      try {
+        const response = await fetch(`ambil_pesanan_toko.php?email=${emailToko}`);
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+        const resJson = await response.json();
+        hideLoading();
+
+        const container = document.getElementById("order-list");
+        const countEl = document.getElementById("pesanan-count");
+        const pendapatanEl = document.getElementById("total-pendapatan");
+
+        container.innerHTML = "";
+        let totalPendapatan = 0;
+        let pesananBaruCount = 0;
+
+        if (resJson.status === "success" && resJson.data?.length) {
+          resJson.data.forEach((pesanan) => {
+            const card = document.createElement("div");
+            card.className = "order-card";
+
+            let itemsHtml = "";
+            pesanan.items.forEach((item) => {
+              const gambarSrc = item.gambar && item.gambar !== "" ? item.gambar : "img/default.jpg";
+              itemsHtml += `
+              <div class="order-info">
+                <img src="${gambarSrc}" onerror="this.src='img/default.jpg'" />
+                <div class="details">
+                  <div class="name">${item.nama}</div>
+                  <div class="qty">${item.jumlah}x - Rp ${item.harga_satuan.toLocaleString()}</div>
+                </div>
+              </div>`;
+            });
+
+            let statusText = "";
+            let actionBtn = "";
+
+            if (pesanan.status === "diproses") {
+              statusText = "Status: <b>Diproses</b>";
+              actionBtn = `<button class="btn-confirm" onclick="ubahStatusPesanan(${pesanan.id}, 'siap')">Siap Diambil</button>`;
+              pesananBaruCount++;
+            } else if (pesanan.status === "siap") {
+              statusText = "Status: <b>Siap Diambil</b>";
+              actionBtn = `<button class="btn-confirm" onclick="ubahStatusPesanan(${pesanan.id}, 'selesai')">Tandai Selesai</button>`;
+            } else if (pesanan.status === "selesai") {
+              statusText = "Status: <b>Selesai</b>";
+              actionBtn = `<button class="btn-finished">Selesai</button>`;
+              totalPendapatan += parseInt(pesanan.total);
+            }
+
+            card.innerHTML = `
+            <div class="order-header">
+              <div>Pesanan #${pesanan.id}</div>
+              <div>${formatWaktu(pesanan.tanggal)}</div>
+            </div>
+            <div class="status-indicator">${statusText}</div>
+            ${itemsHtml}
+            <div class="order-total">Total: Rp ${parseInt(pesanan.total).toLocaleString()}</div>
+            <div class="order-action">${actionBtn}</div>`;
+
+            container.appendChild(card);
+          });
+        } else {
+          container.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>Belum Ada Pesanan</h3>
+            <p>Anda belum memiliki pesanan masuk</p>
+          </div>`;
+        }
+
+        countEl.textContent = pesananBaruCount;
+        pendapatanEl.textContent = "Rp " + totalPendapatan.toLocaleString();
+      } catch (err) {
+        console.error("Gagal ambil pesanan:", err);
+        hideLoading();
+        showError("Terjadi kesalahan saat mengambil pesanan: " + err.message);
+      }
+    }
+
+    async function ubahStatusPesanan(id, status) {
+      showLoading();
+
+      try {
+        const formData = new FormData();
+        formData.append("id", id);
+        formData.append("status", status);
+
+        const response = await fetch("ubah_status_pesanan.php", {
+          method: "POST",
+          body: formData,
+        });
+
+        const resJson = await response.json();
+
+        if (resJson.status === "success") {
+          loadPesananToko();
+        } else {
+          showError("Gagal ubah status: " + resJson.message);
+        }
+      } catch (err) {
+        console.error("Error:", err);
+        showError("Terjadi kesalahan saat mengubah status.");
+      } finally {
+        hideLoading();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPesananToko();
+      setInterval(loadPesananToko, 20000); // Auto-refresh setiap 20 detik
+    });
+  </script>
+
+</body>
+
+</html>

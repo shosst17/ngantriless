@@ -1,0 +1,260 @@
+/* ======== GLOBAL ======== */
+body {
+  margin: 0;
+  padding-bottom: 70px;
+  background-color: #ffb536;
+  font-family: sans-serif;
+}
+
+/* ======== HEADER ======== */
+.header {
+  background: linear-gradient(90deg, #ff8a65, #ff7043);
+  color: white;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.header-left {
+  font-size: 1.8rem;
+  margin-right: 12px;
+}
+
+.header-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+/* ======== MAIN CONTENT ======== */
+.main-content {
+  padding: 16px;
+}
+
+.grid-menu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.menu-card {
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  padding: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.menu-card img {
+  width: 100%;
+  max-height: 100px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.menu-name {
+  font-size: 0.95rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.menu-price {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.menu-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-pesan {
+  background-color: #00e676;
+  border-radius: 10px;
+  color: white;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  flex-grow: 1;
+  margin-right: 6px;
+}
+
+.heart {
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: color 0.3s, transform 0.2s;
+}
+
+.heart.active {
+  color: red;
+  transform: scale(1.2);
+}
+
+.heart.inactive {
+  color: #aaa;
+}
+
+/* ======== TOOLBAR NAVIGATION (like index.html) ======== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: white;
+  border-top: 1px solid #ddd;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  z-index: 1000;
+}
+.tab-link {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+}
+.tab-link i {
+  font-size: 20px;
+  display: block;
+  margin-bottom: 4px;
+}
+.tab-link.active {
+  color: #ff6d37;
+  font-weight: bold;
+}
+/* ======== TAB CONTENT ======== */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.search-bar {
+  margin-bottom: 16px;
+}
+
+.search-bar input {
+  width: 95%;
+  padding: 10px;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  font-size: 1rem;
+}
+
+/* ======== CART STYLES ======== */
+.cart-title {
+  font-weight: bold;
+  border-bottom: 2px solid black;
+  margin-bottom: 12px;
+}
+
+.cart-item-box {
+  display: flex;
+  background-color: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  align-items: center;
+}
+
+.cart-item-box img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-right: 10px;
+}
+
+.cart-info {
+  flex-grow: 1;
+}
+
+.cart-name {
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.cart-price {
+  font-size: 0.8rem;
+  color: #555;
+  margin: 4px 0;
+}
+
+.cart-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-actions button {
+  background-color: #00c853;
+  border: none;
+  color: white;
+  padding: 4px 8px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cart-actions .btn-delete {
+  background-color: #ff5252;
+  color: white;
+}
+
+.total-section {
+  background-color: white;
+  padding: 12px;
+  border-radius: 14px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.total-section h2 {
+  margin: 0;
+  color: black;
+  font-size: 1.6rem;
+}
+
+.btn-checkout {
+  margin-top: 10px;
+  background-color: #00e676;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ======== RESPONSIVE ======== */
+@media screen and (max-width: 600px) {
+  .menu-card img {
+    max-height: 80px;
+  }
+
+  .cart-item-box img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .btn-checkout {
+    font-size: 0.9rem;
+    padding: 8px 16px;
+  }
+
+  .bottom-nav .tab-link i {
+    font-size: 20px;
+  }
+}

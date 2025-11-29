@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengaturan Toko</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 20px 16px 100px;
+      background-color: #fff4e6;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff6d37;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 6px;
+    }
+
+    input {
+      width: 95%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      background-color: #fdfdfd;
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background-color: #ff9800;
+      color: white;
+    }
+
+    .btn-save {
+      background-color: #4caf50;
+      color: white;
+      display: none;
+    }
+
+    .btn-logout {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .confirm-logout {
+      margin-top: 12px;
+      background: #ffe0e0;
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .confirm-logout p {
+      margin: 0 0 10px;
+      color: #d32f2f;
+      font-weight: bold;
+    }
+
+    .confirm-logout button {
+      padding: 8px 16px;
+      margin: 0 8px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .confirm-logout .btn-ya {
+      background-color: #d32f2f;
+      color: white;
+    }
+
+    .confirm-logout .btn-tidak {
+      background-color: #ccc;
+      color: #000;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1000;
+    }
+
+    .bottom-nav .tab-link {
+      flex: 1;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .bottom-nav .tab-link i {
+      font-size: 1.4rem;
+      color: #888;
+    }
+
+    .bottom-nav .tabbar-label {
+      font-size: 0.75rem;
+      margin-top: 2px;
+      color: #888;
+    }
+
+    .bottom-nav .tab-link.active i,
+    .bottom-nav .tab-link.active .tabbar-label {
+      color: #ff5252;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <h1><i class="fas fa-gear"></i> Pengaturan Toko</h1>
+
+  <!-- Ubah bagian field -->
+  <label for="namaWarung">Nama Warung</label>
+  <input type="text" id="namaWarung" readonly disabled />
+
+  <label for="email">Email</label>
+  <input type="email" id="email" readonly />
+
+  <label for="password">Password</label>
+  <input type="password" id="password" readonly />
+
+  <!-- Tombol -->
+  <button class="btn btn-edit" onclick="enableEdit()">Edit</button>
+  <button class="btn btn-save" onclick="simpanPengaturan()">Simpan</button>
+  <button class="btn btn-logout" onclick="tampilkanKonfirmasi()">Logout</button>
+
+  <div class="confirm-logout" id="konfirmasiLogout">
+    <p>Yakin ingin logout?</p>
+    <button class="btn-ya" onclick="logout()">Ya</button>
+    <button class="btn-tidak" onclick="sembunyikanKonfirmasi()">Batal</button>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="tab-link" onclick="window.location.href='toko.html'">
+      <i class="fa-solid fa-store"></i>
+      <div class="tabbar-label">Toko</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='upload.html'">
+      <i class="fa-solid fa-plus-circle"></i>
+      <div class="tabbar-label">Upload</div>
+    </div>
+    <div class="tab-link active">
+      <i class="fa-solid fa-user-cog"></i>
+      <div class="tabbar-label">Akun</div>
+    </div>
+  </div>
+
+  <script>
+    function enableEdit() {
+      document.getElementById("email").removeAttribute("readonly");
+      document.getElementById("password").removeAttribute("readonly");
+      document.querySelector(".btn-edit").style.display = "none";
+      document.querySelector(".btn-save").style.display = "block";
+    }
+
+    function simpanPengaturan() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const email_asli = document.getElementById("email_asli").value;
+
+      if (!email || !password) {
+        alert("Email dan password wajib diisi.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("email_asli", email_asli);
+      formData.append("password", password);
+
+      fetch("simpan_pengaturan.php", {
+        method: "POST",
+        body: formData,
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "success") {
+            alert(data.message);
+            localStorage.setItem("login_email", email);
+            document.getElementById("email").setAttribute("readonly", true);
+            document.getElementById("password").setAttribute("readonly", true);
+            document.querySelector(".btn-edit").style.display = "block";
+            document.querySelector(".btn-save").style.display = "none";
+          } else {
+            alert(data.message);
+          }
+        })
+        .catch(() => alert("Gagal menyimpan data"));
+    }
+
+    function loadPengaturan() {
+      const email = localStorage.getItem("login_email");
+
+      fetch("ambil_profile.php?email=" + encodeURIComponent(email))
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "success") {
+            const d = data.data;
+            document.getElementById("namaWarung").value = d.nama;
+            document.getElementById("email").value = d.email;
+            document.getElementById("password").value = d.password;
+            document.getElementById("email_asli").value = d.email;
+          } else {
+            alert("User tidak ditemukan.");
+          }
+        });
+    }
+
+    function logout() {
+      localStorage.removeItem("login_email");
+      localStorage.removeItem("login_role");
+      window.location.href = "login.html";
+    }
+
+    function tampilkanKonfirmasi() {
+      document.getElementById("konfirmasiLogout").style.display = "block";
+    }
+
+    function sembunyikanKonfirmasi() {
+      document.getElementById("konfirmasiLogout").style.display = "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", loadPengaturan);
+  </script>
+  <input type="hidden" id="email_asli" />
+</body>
+
+</html>

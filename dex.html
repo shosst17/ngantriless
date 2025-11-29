@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Menu - Ngantriless</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    #notif {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #4caf50;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 9999;
+      animation: fadeinout 3s ease;
+    }
+
+    @keyframes fadeinout {
+      0% {
+        opacity: 0;
+        top: 0px;
+      }
+
+      10% {
+        opacity: 1;
+        top: 10px;
+      }
+
+      90% {
+        opacity: 1;
+        top: 10px;
+      }
+
+      100% {
+        opacity: 0;
+        top: 0px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="notif"></div>
+
+  <div class="header">
+    <div class="header-left"><i class="fa-solid fa-utensils"></i></div>
+    <div class="header-title">NGANTRILESS</div>
+  </div>
+
+  <div class="main-content">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Mau makan apa hari ini!!!" />
+    </div>
+    <div class="grid-menu" id="menu-list"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="tab-link active" onclick="window.location.href='dex.html'">
+      <i class="fa-solid fa-house"></i>
+      <div class="tabbar-label">Home</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='keranjang.html'">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <div class="tabbar-label">Keranjang</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='pesanan.html'">
+      <i class="fa-solid fa-receipt"></i>
+      <div class="tabbar-label">Pesanan</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='favorite.html'">
+      <i class="fa-solid fa-heart"></i>
+      <div class="tabbar-label">Favorit</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-user"></i>
+      <div class="tabbar-label">Profil</div>
+    </div>
+  </div>
+  <script>
+    const favorites = JSON.parse(localStorage.getItem("favorite_data") || "[]");
+
+    function saveFavorites() {
+      localStorage.setItem("favorite_data", JSON.stringify(favorites));
+    }
+
+    function showNotif(pesan) {
+      const notif = document.getElementById("notif");
+      notif.textContent = pesan;
+      notif.style.display = "block";
+      setTimeout(() => {
+        notif.style.display = "none";
+      }, 3000);
+    }
+
+    function addToCart(id_menu) {
+      const email = localStorage.getItem("login_email");
+      if (!email) {
+        alert("Anda belum login.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("id_menu", id_menu);
+      formData.append("quantity", 1);
+
+      fetch("tambah_keranjang.php", {
+        method: "POST",
+        body: formData,
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "success") {
+            showNotif("✅ Menu ditambahkan ke keranjang!");
+          } else {
+            showNotif("❌ " + data.message);
+          }
+        })
+        .catch((err) => {
+          console.error("Error:", err);
+          showNotif("❌ Gagal menambahkan ke keranjang.");
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const menuList = document.getElementById("menu-list");
+      const searchInput = document.getElementById("search-input");
+
+      function fetchAndRenderMenu() {
+        fetch("ambil_menu.php")
+          .then((res) => res.json())
+          .then((resJson) => {
+            if (resJson.status === "success") {
+              const menuData = resJson.data;
+              const keyword = searchInput.value.toLowerCase();
+
+              menuList.innerHTML = "";
+
+              menuData.forEach((menu) => {
+                const isFavorite = favorites.some((item) => item.name === menu.nama);
+                const card = document.createElement("div");
+                card.className = "menu-card";
+                card.setAttribute("data-name", menu.nama.toLowerCase());
+
+                const heartIcon = isFavorite ? "❤️" : "🤍";
+                const heartClass = isFavorite ? "heart active" : "heart inactive";
+
+                // Cek apakah cocok dengan pencarian
+                if (!menu.nama.toLowerCase().includes(keyword)) return;
+
+                card.innerHTML = `
+                <img src="${menu.gambar || 'img/default.jpg'}" onerror="this.src='img/default.jpg'" />
+                <div class="menu-name">${menu.nama}</div>
+                <div class="menu-price">Rp ${parseInt(menu.harga).toLocaleString()}</div>
+                <div class="menu-footer">
+                  <button class="btn-pesan" data-id="${menu.id}">PESAN</button>
+                  <div class="${heartClass}">${heartIcon}</div>
+                </div>
+              `;
+                menuList.appendChild(card);
+              });
+
+              attachEvents();
+            } else {
+              menuList.innerHTML = "<p>Gagal memuat menu.</p>";
+            }
+          })
+          .catch((err) => {
+            console.error("Gagal fetch menu:", err);
+            menuList.innerHTML = "<p>Terjadi kesalahan koneksi.</p>";
+          });
+      }
+
+      function attachEvents() {
+        document.querySelectorAll(".btn-pesan").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const id_menu = this.getAttribute("data-id");
+            addToCart(id_menu);
+          });
+        });
+
+        document.querySelectorAll(".heart").forEach((heart) => {
+          const card = heart.closest(".menu-card");
+          const name = card.querySelector(".menu-name").textContent;
+          const img = card.querySelector("img").getAttribute("src");
+
+          heart.addEventListener("click", () => {
+            const index = favorites.findIndex((item) => item.name === name);
+            if (index !== -1) {
+              favorites.splice(index, 1);
+              heart.textContent = "🤍";
+              heart.classList.remove("active");
+              heart.classList.add("inactive");
+            } else {
+              favorites.push({ name, img });
+              heart.textContent = "❤️";
+              heart.classList.add("active");
+              heart.classList.remove("inactive");
+            }
+            saveFavorites();
+          });
+        });
+      }
+
+      // Jalankan saat halaman dibuka
+      fetchAndRenderMenu();
+
+      // Refresh otomatis setiap 3 detik
+      setInterval(fetchAndRenderMenu, 1000);
+
+      // Jalankan saat pencarian diketik
+      searchInput.addEventListener("input", fetchAndRenderMenu);
+    });
+  </script>
+</body>
+
+</html>

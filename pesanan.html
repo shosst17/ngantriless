@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesanan Saya</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #ffb73a;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background-color: #ff7750;
+      color: white;
+      padding: 10px 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+    }
+
+    .header i {
+      margin-right: 10px;
+    }
+
+    h3 {
+      padding: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .order-card {
+      background-color: white;
+      margin: 0 16px 16px;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .order-item img {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      margin-right: 10px;
+      object-fit: cover;
+    }
+
+    .order-item-info {
+      flex-grow: 1;
+    }
+
+    .order-item-info .name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .order-item-info .desc {
+      font-size: 12px;
+      color: #555;
+    }
+
+    .order-total {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 10px;
+      color: black;
+    }
+
+    .order-actions {
+      display: flex;
+      justify-content: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-struk,
+    .btn-selesai {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-struk {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .btn-selesai {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1000;
+    }
+
+    .tab-link {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .tab-link i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-link.active {
+      color: #ff6d37;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header"><i class="fa-solid fa-utensils"></i> NGANTRILESS</div>
+  <h3><i class="fa-solid fa-receipt"></i> Pesanan Saya</h3>
+  <div id="order-container"></div>
+
+  <div class="bottom-nav">
+    <div class="tab-link" onclick="window.location.href='dex.html'">
+      <i class="fa-solid fa-house"></i>
+      <div class="tabbar-label">Home</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='keranjang.html'">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <div class="tabbar-label">Keranjang</div>
+    </div>
+    <div class="tab-link active">
+      <i class="fa-solid fa-receipt"></i>
+      <div class="tabbar-label">Pesanan</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='favorite.html'">
+      <i class="fa-solid fa-heart"></i>
+      <div class="tabbar-label">Favorit</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='index.html'">
+      <i class="fa-solid fa-user"></i>
+      <div class="tabbar-label">Profil</div>
+    </div>
+  </div>
+
+  <script>
+    let dataPesanan = [];
+
+    function loadPesanan() {
+      const email = localStorage.getItem("login_email");
+      if (!email) return alert("Email login tidak ditemukan");
+
+      fetch("ambil_pesanan.php?email=" + encodeURIComponent(email))
+        .then((res) => res.json())
+        .then((resJson) => {
+          const container = document.getElementById("order-container");
+          container.innerHTML = "";
+
+          if (resJson.status !== "success") {
+            container.innerHTML = "<p style='padding:16px;'>Gagal memuat pesanan.</p>";
+            return;
+          }
+
+          const pesananAktif = resJson.data.filter((p) => p.status !== "selesai");
+          dataPesanan = pesananAktif;
+
+          if (pesananAktif.length === 0) {
+            container.innerHTML = "<p style='padding:16px;'>Belum ada pesanan.</p>";
+            return;
+          }
+
+          pesananAktif.forEach((pesanan, index) => {
+            const div = document.createElement("div");
+            div.className = "order-card";
+
+            const items = pesanan.items || [];
+            const itemsHtml = items.map(item => `
+            <div class="order-item">
+              <img src="${item.gambar}" onerror="this.src='img/default.jpg'" />
+              <div class="order-item-info">
+                <div class="name">${item.nama}</div>
+                <div class="desc">${item.jumlah}x - Rp ${parseInt(item.harga_satuan).toLocaleString()}</div>
+              </div>
+            </div>`).join("");
+
+            const notif = pesanan.status === "siap" ? "<p style='color:green; font-weight:bold;'>🔔 Pesanan siap diambil</p>" : "";
+
+            div.innerHTML = `
+            <div class="order-header">
+              <div>Pesanan #${pesanan.id}</div>
+              <div>${pesanan.tanggal}</div>
+            </div>
+            ${notif}
+            ${itemsHtml}
+            <div class="order-total">Total: Rp ${parseInt(pesanan.total).toLocaleString()}</div>
+            <div class="order-actions">
+              <button class="btn-struk" onclick="cetakStruk(${index})">🧾 Cetak Struk</button>
+              <button class="btn-selesai" onclick="selesaikanPesanan(${pesanan.id}, ${index})">✔ Selesai</button>
+            </div>
+          `;
+            container.appendChild(div);
+          });
+        })
+        .catch((err) => {
+          console.error("Fetch Error:", err);
+          document.getElementById("order-container").innerHTML = "<p style='padding:16px;'>Terjadi kesalahan koneksi.</p>";
+        });
+    }
+
+    function cetakStruk(index) {
+      const pesanan = dataPesanan[index];
+      let struk = `🧾 STRUK PESANAN\nTanggal: ${pesanan.tanggal}\n\n`;
+      pesanan.items.forEach(item => {
+        const subtotal = item.jumlah * item.harga_satuan;
+        struk += `${item.nama} x${item.jumlah} = Rp ${subtotal.toLocaleString()}\n`;
+      });
+      struk += `\nTotal: Rp ${pesanan.total.toLocaleString()}`;
+      alert(struk);
+    }
+
+    function selesaikanPesanan(id, index) {
+      if (!confirm("Pesanan telah selesai?")) return;
+
+      fetch("selesai_pesanan.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `id=${encodeURIComponent(id)}`
+      })
+        .then(res => res.json())
+        .then(res => {
+          if (res.status === "success") {
+            alert("Pesanan ditandai selesai.");
+
+            // ✅ Tambahkan ke riwayat (localStorage)
+            const pesanan = dataPesanan[index];
+            pesanan.waktu = new Date().toLocaleString("id-ID");
+
+            // Tambahkan gambar jika belum ada
+            pesanan.items = pesanan.items.map(item => ({
+              ...item,
+              gambar: item.gambar || "img/default.jpg"
+            }));
+
+            const riwayat = JSON.parse(localStorage.getItem("riwayat_data") || "[]");
+            riwayat.push(pesanan);
+            localStorage.setItem("riwayat_data", JSON.stringify(riwayat));
+
+            loadPesanan(); // refresh daftar pesanan aktif
+          } else {
+            alert("Gagal menyelesaikan pesanan: " + res.message);
+          }
+        })
+        .catch(err => {
+          console.error("Error:", err);
+          alert("Terjadi kesalahan saat update status pesanan.");
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", loadPesanan);
+    setInterval(loadPesanan, 1000); // Auto-refresh setiap 1 detik
+  </script>
+
+</body>
+
+</html>

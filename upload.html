@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Menu</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      padding-bottom: 80px;
+      background-color: #fefefe;
+    }
+
+    .header {
+      background-color: #ff6d37;
+      color: white;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    form {
+      padding: 16px;
+      background-color: white;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      margin: 16px;
+      border-radius: 10px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 95%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    input[type="file"] {
+      margin-top: 4px;
+    }
+
+    button {
+      margin-top: 14px;
+      background-color: #ff6d37;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .menu-list {
+      padding: 0 16px;
+    }
+
+    .menu-card {
+      display: flex;
+      align-items: center;
+      background-color: white;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 12px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .menu-card img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-right: 10px;
+    }
+
+    .menu-info {
+      flex-grow: 1;
+    }
+
+    .menu-info h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .menu-info p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .menu-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-delete {
+      background-color: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked+.slider {
+      background-color: #4caf50;
+    }
+
+    .switch input:checked+.slider:before {
+      transform: translateX(20px);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 1000;
+    }
+
+    .tab-link {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .tab-link i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tab-link.active {
+      color: #ff6d37;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">Tambah Menu</div>
+
+  <form id="uploadForm" enctype="multipart/form-data">
+    <label for="image">Gambar Menu</label>
+    <input type="file" id="image" name="gambar" accept="image/*" required />
+
+    <label for="name">Nama Menu</label>
+    <input type="text" id="name" name="nama" required placeholder="Contoh: Nasi Goreng Spesial" />
+
+    <label for="price">Harga</label>
+    <input type="number" id="price" name="harga" required placeholder="Contoh: Rp 15.000" />
+
+    <button type="submit">Simpan Menu</button>
+  </form>
+
+  <div class="menu-list" id="menuList"></div>
+
+  <div class="bottom-nav">
+    <div class="tab-link" onclick="window.location.href='toko.html'">
+      <i class="fas fa-store"></i>
+      <div class="tabbar-label">Toko</div>
+    </div>
+    <div class="tab-link active">
+      <i class="fas fa-plus-circle"></i>
+      <div class="tabbar-label">Upload</div>
+    </div>
+    <div class="tab-link" onclick="window.location.href='pengaturan.html'">
+      <i class="fas fa-user-cog"></i>
+      <div class="tabbar-label">Akun</div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("uploadForm");
+      const menuList = document.getElementById("menuList");
+      const email = localStorage.getItem("login_email");
+
+      if (!email) {
+        alert("❌ Anda belum login.");
+        return;
+      }
+
+      loadMenus(email);
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const name = document.getElementById("name").value.trim();
+        const price = parseInt(document.getElementById("price").value);
+        const file = document.getElementById("image").files[0];
+
+        if (!name || isNaN(price) || !file) {
+          alert("❌ Semua field wajib diisi!");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("nama", name);
+        formData.append("harga", price);
+        formData.append("gambar", file);
+        formData.append("email", email);
+
+        try {
+          const res = await fetch("upload_menu.php", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+
+          if (data.status === "success") {
+            alert("✅ Menu berhasil ditambahkan!");
+            form.reset();
+            loadMenus(email);
+          } else {
+            alert("❌ Gagal menyimpan: " + data.message);
+          }
+        } catch (error) {
+          console.error("Upload Error:", error);
+          alert("❌ Terjadi kesalahan saat upload.");
+        }
+      });
+
+      async function loadMenus(email) {
+        try {
+          const res = await fetch(`ambil_menu.php?email=${email}`);
+          const data = await res.json();
+
+          if (data.status === "success") {
+            menuList.innerHTML = "";
+
+            data.data.forEach((menu) => {
+              const gambar = menu.gambar && menu.gambar !== "" ? menu.gambar : "img/default.jpg";
+              const tersedia = menu.status == 1 ? "" : "";
+
+              const div = document.createElement("div");
+              div.className = "menu-card";
+              div.innerHTML = `
+                <img src="${gambar}" alt="${menu.nama}" onerror="this.src='img/default.jpg'" />
+                <div class="menu-info">
+                  <h4>${menu.nama}</h4>
+                  <p>Rp ${parseInt(menu.harga).toLocaleString()} - ${tersedia}</p>
+                </div>
+                <div class="menu-actions">
+                  <button class="btn-delete" data-id="${menu.id}">Hapus</button>
+                  <label class="switch">
+                    <input type="checkbox" class="toggle-switch" data-id="${menu.id}" ${menu.status == 1 ? "checked" : ""}>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              `;
+              menuList.appendChild(div);
+            });
+
+            document.querySelectorAll(".btn-delete").forEach((btn) => {
+              btn.addEventListener("click", function () {
+                const id = this.getAttribute("data-id");
+                deleteMenu(id, email);
+              });
+            });
+
+            document.querySelectorAll(".toggle-switch").forEach((toggle) => {
+              toggle.addEventListener("change", async function () {
+                const id = this.getAttribute("data-id");
+                const newStatus = this.checked ? 1 : 0;
+
+                const formData = new FormData();
+                formData.append("id", id);
+                formData.append("status", newStatus);
+
+                try {
+                  const res = await fetch("toggle_status_menu.php", {
+                    method: "POST",
+                    body: formData,
+                  });
+                  const result = await res.json();
+
+                  if (result.status !== "success") {
+                    alert("❌ Gagal ubah status: " + result.message);
+                    this.checked = !this.checked; // rollback
+                  }
+                } catch (err) {
+                  console.error("Toggle Error:", err);
+                  alert("❌ Terjadi kesalahan saat ubah status.");
+                  this.checked = !this.checked;
+                }
+              });
+            });
+
+          } else {
+            menuList.innerHTML = "<p>❌ Gagal memuat menu.</p>";
+          }
+        } catch (error) {
+          console.error("Load Menu Error:", error);
+          menuList.innerHTML = "<p>❌ Terjadi kesalahan saat memuat menu.</p>";
+        }
+      }
+
+      async function deleteMenu(id, email) {
+        if (!confirm("Yakin ingin menghapus menu ini?")) return;
+
+        try {
+          const formData = new FormData();
+          formData.append("id", id);
+
+          const res = await fetch("hapus_menu.php", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+
+          if (data.status === "success") {
+            loadMenus(email);
+          } else {
+            alert("❌ Gagal menghapus: " + data.message);
+          }
+        } catch (error) {
+          console.error("Delete Error:", error);
+          alert("❌ Terjadi kesalahan saat menghapus menu.");
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

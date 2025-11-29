@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Favorit</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background-color: #ffb536; /* sudah disamakan dengan dex.html */
+        padding-bottom: 80px;
+      }
+      .phone-container {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        background-color: #ffb536; /* juga disamakan */
+        min-height: 100vh;
+      }
+
+      .header {
+        background-color: #ff7750;
+        color: white;
+        padding: 10px 16px;
+        font-size: 18px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+      }
+      .header-left {
+        margin-right: 10px;
+      }
+      .main-content {
+        padding: 20px;
+      }
+      .favorite-card {
+        background-color: white;
+        border-radius: 15px;
+        padding: 10px;
+        display: flex;
+        margin-bottom: 15px;
+        align-items: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      .favorite-card img {
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        object-fit: cover;
+        margin-right: 10px;
+      }
+      .favorite-info {
+        flex-grow: 1;
+      }
+      .favorite-info h3 {
+        font-size: 14px;
+        margin: 0 0 5px;
+      }
+      .heart {
+        font-size: 1.3rem;
+        color: red;
+        margin-bottom: 4px;
+        cursor: pointer;
+        display: inline-block;
+      }
+      .btn-pesan {
+        background-color: #4caf50;
+        color: white;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: white;
+        border-top: 1px solid #ddd;
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0;
+        z-index: 1000;
+      }
+
+      .tab-link {
+        text-align: center;
+        color: #888;
+        font-size: 12px;
+      }
+
+      .tab-link i {
+        font-size: 20px;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .tab-link.active {
+        color: #ff6d37;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left"><i class="fa-solid fa-utensils"></i></div>
+      <div class="header-title">NGANTRILESS</div>
+    </div>
+
+    <div class="main-content">
+      <h3 style="font-weight: bold; border-bottom: 2px solid #000">❤️ FAVORIT</h3>
+      <div id="favorite-container"></div>
+    </div>
+
+    <!-- Bottom Navbar -->
+    <div class="bottom-nav">
+      <div class="tab-link" onclick="window.location.href='dex.html'">
+        <i class="fa-solid fa-house"></i>
+        <div class="tabbar-label">Home</div>
+      </div>
+      <div class="tab-link" onclick="window.location.href='keranjang.html'">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <div class="tabbar-label">Keranjang</div>
+      </div>
+      <div class="tab-link" onclick="window.location.href='pesanan.html'">
+        <i class="fa-solid fa-receipt"></i>
+        <div class="tabbar-label">Pesanan</div>
+      </div>
+      <div class="tab-link active" onclick="window.location.href='favorite.html'">
+        <i class="fa-solid fa-heart"></i>
+        <div class="tabbar-label">Favorit</div>
+      </div>
+      <div class="tab-link" onclick="window.location.href='index.html'">
+        <i class="fa-solid fa-user"></i>
+        <div class="tabbar-label">Profil</div>
+      </div>
+    </div>
+
+    <script>
+      let favorites = [];
+
+      function loadFavorites() {
+        favorites = JSON.parse(localStorage.getItem("favorite_data") || "[]");
+        favorites = favorites.filter((item) => item.name && item.img);
+        localStorage.setItem("favorite_data", JSON.stringify(favorites));
+
+        const container = document.getElementById("favorite-container");
+        container.innerHTML = "";
+
+        if (favorites.length === 0) {
+          container.innerHTML = "<p>Belum ada menu favorit.</p>";
+          return;
+        }
+
+        favorites.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "favorite-card";
+          div.innerHTML = `
+            <img src="${item.img}" alt="${item.name}" />
+            <div class="favorite-info">
+              <h3>${item.name} - Warung Mas Bay</h3>
+              <div class="heart" onclick="hapusFavorite(${index})">❤️</div>
+              <button class="btn-pesan" onclick="pesanDariFavorit('${item.name}', '${item.img}')">PESAN</button>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      function hapusFavorite(index) {
+        favorites.splice(index, 1);
+        localStorage.setItem("favorite_data", JSON.stringify(favorites));
+        loadFavorites();
+      }
+
+      function pesanDariFavorit(name, img) {
+        const cart = JSON.parse(localStorage.getItem("cart_data") || "[]");
+        const price = 10000;
+
+        const existing = cart.find((item) => item.name === name);
+        if (existing) {
+          existing.quantity += 1;
+          existing.totalPrice = existing.quantity * existing.price;
+        } else {
+          cart.push({ name, price, quantity: 1, totalPrice: price });
+        }
+
+        localStorage.setItem("cart_data", JSON.stringify(cart));
+        window.location.href = "keranjang.html";
+      }
+
+      document.addEventListener("DOMContentLoaded", loadFavorites);
+    </script>
+  </body>
+</html>
